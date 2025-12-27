@@ -20,14 +20,16 @@ from django.conf.urls.static import static
 from django.conf import settings
 
 urlpatterns = [
+    path('api/', include('book_api.urls')),
     path('admin/', admin.site.urls),
     path('', views.home, name='home'),
     path('store/', include('store.urls')),
+    path('cart/', include('carts.urls')),
+    path('orm/', include('ORM.urls')),
+    path('student/', include('student.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 
 """
-
-Django Ecommerce Advanced Project - 22 Product Detail URL And Make Template   
-https://www.youtube.com/watch?v=vZiWWBtRKOo&list=PLFNQLcwO1GaZg65xZ1PrlOY5mP4bnedaT&index=24
+Django Ecommerce Advanced Project - 39 View Details Button (Product Detail Page)
 """
