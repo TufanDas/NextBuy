@@ -5,6 +5,7 @@ from category.models import Category
 from .models import Product
 from carts.views import _cart_id,CartItem
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db.models import Q
 
 # Create your views here.
 def store(request,category_slug=None):
@@ -54,3 +55,24 @@ def product_details(request,category_slug, product_slug):
         'in_cart':in_cart,
     }
     return render(request, 'store/product_detail.html', context)
+
+
+
+def search(request):
+    products = Product.objects.none()  # safe default
+    if 'keyword' in request.GET:
+        keyword = request.GET.get('keyword')
+        if keyword:
+            products = Product.objects.filter(
+                Q(description__icontains=keyword) |
+                Q(product_name__icontains=keyword)
+            ).order_by('-created_date')
+            product_count = products.count()
+            
+            print(f"The searched Product:{products}")
+
+    context = {
+        'prodducts': products,
+        'product_count':product_count
+    }
+    return render(request, 'store/store.html', context)
