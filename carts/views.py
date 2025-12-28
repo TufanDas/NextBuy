@@ -12,6 +12,11 @@ def _cart_id(request):
     return cart
 
 def add_cart(request, product_id):
+    color = request.GET['color']
+    size = request.GET['size']
+    
+    # return HttpResponse(color+' '+size)
+    # exit()
     product = Product.objects.get(id=product_id)
     try:
         cart = Cart.objects.get(cart_id=_cart_id(request))
@@ -71,26 +76,58 @@ def remove_cart_item(request, product_id):
 
 # Create your views here.
 def cart(request):
+    total = 0
+    qunatity = 0
+    tax = 0
+    grand_total = 0
+    cart_items = []
+
     try:
-        total = 0
-        qunatity = 0
         cart = Cart.objects.get(cart_id=_cart_id(request))
         cart_items = CartItem.objects.filter(cart=cart, is_active=True)
+
         for cart_item in cart_items:
             total += (cart_item.product.price * cart_item.quantity)
             qunatity += cart_item.quantity
-        tax = (total * 2)/100
-        grand_total = total+tax
-    
+
+        tax = (total * 2) / 100
+        grand_total = total + tax
+
     except ObjectDoesNotExist:
         pass
 
     context = {
-        'total' : total,
-        'quantity' : qunatity,
-        'cart_items' : cart_items,
-        'tax' : tax,
-        'grand_total' : grand_total
+        'total': total,
+        'quantity': qunatity,
+        'cart_items': cart_items,
+        'tax': tax,
+        'grand_total': grand_total
     }
-    return render(request,'store/cart.html', context)
+
+    return render(request, 'store/cart.html', context)
+
+
+# def cart(request):
+#     try:
+#         total = 0
+#         qunatity = 0
+#         cart = Cart.objects.get(cart_id=_cart_id(request))
+#         cart_items = CartItem.objects.filter(cart=cart, is_active=True)
+#         for cart_item in cart_items:
+#             total += (cart_item.product.price * cart_item.quantity)
+#             qunatity += cart_item.quantity
+#         tax = (total * 2)/100
+#         grand_total = total+tax
+    
+#     except ObjectDoesNotExist:
+#         pass
+
+#     context = {
+#         'total' : total,
+#         'quantity' : qunatity,
+#         'cart_items' : cart_items,
+#         'tax' : tax,
+#         'grand_total' : grand_total
+#     }
+#     return render(request,'store/cart.html', context)
     
