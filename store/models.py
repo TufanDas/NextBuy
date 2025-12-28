@@ -26,12 +26,37 @@ choices_category_variations = (
     ('size', 'size'),
 )   
     
+
+# class VariationManager(models.Manager):
+#     def colors(self):
+#         print(f"using model managers:{super(VariationManager, self).filter(variations_category='color', is_active=True)}")
+#         return super(VariationManager, self).filter(variation_category='color', is_active=True)
+    
+#     def size(self):
+#         return super(VariationManager, self).filter(variation_category='size', is_active=True)
+    
+class VariationQuerySet(models.QuerySet):
+    def colors(self):
+        return self.filter(
+            variation_category='color',
+            is_active=True
+        )
+
+    def sizes(self):
+        return self.filter(
+            variation_category='size',
+            is_active=True
+        )
+
+
 class Variation(models.Model):
     product            = models.ForeignKey(Product, on_delete=models.CASCADE)
     variation_category = models.CharField(max_length=100, choices=choices_category_variations)
     variation_value    =  models.CharField(max_length=100)
     is_active          = models.BooleanField(default=True)
-    created_date       = models.DateTimeField(auto_now=True)     
+    created_date       = models.DateTimeField(auto_now=True) 
+
+    objects = VariationQuerySet.as_manager()    
     
     # string representations for this model
     def __unicode__(self):
