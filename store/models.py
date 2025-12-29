@@ -25,15 +25,7 @@ choices_category_variations = (
     ('color', 'color'),
     ('size', 'size'),
 )   
-    
 
-# class VariationManager(models.Manager):
-#     def colors(self):
-#         print(f"using model managers:{super(VariationManager, self).filter(variations_category='color', is_active=True)}")
-#         return super(VariationManager, self).filter(variation_category='color', is_active=True)
-    
-#     def size(self):
-#         return super(VariationManager, self).filter(variation_category='size', is_active=True)
     
 class VariationQuerySet(models.QuerySet):
     def colors(self):
