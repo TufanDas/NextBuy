@@ -1,6 +1,6 @@
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render,redirect
-from store.models import Product
+from store.models import Product, Variation
 from .models import Cart,CartItem
 from django.core.exceptions import ObjectDoesNotExist
 
@@ -11,16 +11,27 @@ def _cart_id(request):
         cart = request.session.create()
     return cart
 
+#  add to the cart againt a single product by id
 def add_cart(request, product_id):
-    if request.method == 'POST':
-        for item in request.POST:
-            key = item
-            value = request.POST[key]
-            print(key,value)
-        return HttpResponse("Letsm start from here..")
-        exit()
+    
+    product_variation = []
 
+    # get the current product by id
     product = Product.objects.get(id=product_id)
+    
+    if request.method == 'POST': # for post request
+        print(f"The POST request is ---> {request.POST} ")
+        
+        for item in request.POST:
+            # extract the data from the post request as key value
+            print(f"Key value in post request:-> {item}:{request.POST[item]}")
+            key  = item
+            value = request.POST[key].strip()
+            try:
+                variation = Variation.objects.get(product=product, variation_category__iexact=key, variation_value__iexact=value)
+                product_variation.append(variation)
+            except:
+                pass
     try:
         cart = Cart.objects.get(cart_id=_cart_id(request))
     except Cart.DoesNotExist:
@@ -29,16 +40,27 @@ def add_cart(request, product_id):
         )
     cart.save()
 
-    try:
-        cart_item = CartItem.objects.get(product=product,cart=cart)
-        cart_item.quantity += 1
+    is_cart_item_exists = CartItem.objects.filter(product=product, cart=cart).exists()
+    # try:
+    if is_cart_item_exists:
+        cart_item = CartItem.objects.create(product=product,quantity=1, cart=cart)
+        if len(product_variation) > 0 :
+            cart_item.variations.clear()
+            for item in product_variation:
+                cart_item.variations.add(item)
+        # cart_item.quantity += 1
         cart_item.save()
-    except CartItem.DoesNotExist:
+    else:
         cart_item = CartItem.objects.create(
             product = product,
             quantity = 1,
             cart = cart,
         ) 
+
+        if len(product_variation) > 0 :
+            cart_item.variations.clear()
+            for item in product_variation:
+                cart_item.variations.add(item)
         cart_item.save() 
     return redirect('cart')
 

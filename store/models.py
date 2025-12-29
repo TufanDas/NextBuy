@@ -59,8 +59,8 @@ class Variation(models.Model):
     objects = VariationQuerySet.as_manager()    
     
     # string representations for this model
-    def __unicode__(self):
-        return self.product
+    def __str__(self):
+        return self.variation_value
     
     
     
