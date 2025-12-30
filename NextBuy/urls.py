@@ -24,6 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.home, name='home'),
     path('store/', include('store.urls')),
+    path('account/', include('accounts.urls')),
     path('cart/', include('carts.urls')),
     path('orm/', include('ORM.urls')),
     path('student/', include('student.urls')),

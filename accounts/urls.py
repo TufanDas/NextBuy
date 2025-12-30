@@ -1,0 +1,16 @@
+from category.models import Category
+from store.models import Product, Variation
+from carts.views import _cart_id,CartItem
+from django.db.models import Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render,redirect,render
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.core.exceptions import ObjectDoesNotExist
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('register/', views.user_register, name="user_register"),
+    path('user-login/', views.user_login, name="user_login"),
+    path('user-logout/', views.user_logout, name="user_logout"),
+]

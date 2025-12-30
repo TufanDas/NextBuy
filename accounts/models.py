@@ -3,6 +3,8 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import PermissionsMixin
+
 
 class MyAccountManager(BaseUserManager):
     """
@@ -73,22 +75,23 @@ class MyAccountManager(BaseUserManager):
 # We are creating a custom user model by extending AbstractBaseUser.
 # This gives us control over how we define user fields and authentication logic.
 
-class Account(AbstractBaseUser):
+class Account(AbstractBaseUser,PermissionsMixin):
     # Basic user profile information
     first_name   = models.CharField(max_length=30, blank=True)   # Stores user's first name (optional)
     last_name    = models.CharField(max_length=30, blank=True)   # Stores user's last name (optional)
     username     = models.CharField(max_length=30, blank=True)   # Custom username field (optional since email is login ID)
-    email        = models.EmailField(max_length=30, blank=True,unique=True)   # Using email as the unique identifier for login
+    email = models.EmailField(max_length=100, unique=True)# Using email as the unique identifier for login
     phone_number = models.CharField(max_length=30, blank=True)   # Phone number for contact (not required by default)
 
     # Required fields for Django’s authentication system
     date_joined  = models.DateTimeField(auto_now_add=True)  # Automatically set when account is created
-    last_loogin  = models.DateTimeField(auto_now_add=True)  # Typo here -> should be 'last_login'
+    last_login = models.DateTimeField(auto_now=True)
+  # Typo here -> should be 'last_login'
                                                            # This tracks the last login time (Django already provides it via AbstractBaseUser)
     
     # Permissions and status fields
     is_admin      = models.BooleanField(default=False)  # Determines if the user is an admin (staff-like privileges)
-    is_active     = models.BooleanField(default=False)  # Determines if the account is active (inactive accounts cannot log in)
+    is_active = models.BooleanField(default=True)  # Determines if the account is active (inactive accounts cannot log in)
     is_superadmin = models.BooleanField(default=False)  # Superuser flag for highest level privileges
     is_staff = models.BooleanField(default=True)
 
