@@ -13,4 +13,7 @@ urlpatterns = [
     path('register/', views.user_register, name="user_register"),
     path('user-login/', views.user_login, name="user_login"),
     path('user-logout/', views.user_logout, name="user_logout"),
+    path('account_activate/<uidb64>/<token>/', views.account_activation, name="account_activate"),
+    path('dashboard/', views.dashboard  , name="dashboard"),
+    path('', views.dashboard  , name="dashboard"),
 ]

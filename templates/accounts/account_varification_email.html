@@ -1,0 +1,6 @@
+{% autoescape off %}
+Hello {{user.first_name}},
+please click on below link to confirm your registration.
+http://{{domain}}{% url 'account_activate' uidb64=uid token=token %}
+If you think it's not you please ignogre the email
+{% endautoescape  %}
