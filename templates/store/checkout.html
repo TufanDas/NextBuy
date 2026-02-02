@@ -11,6 +11,7 @@
                     <div class="card-body">
                         <h4 class="card-title mb-4">Billing Address</h4>
         <form action="" method="POST">
+            {% csrf_token %}
                             <div class="form-row">
                                 <div class="col form-group">
                                     <label for="">First Name</label>
@@ -127,3 +128,5 @@
     </div> <!-- container .//  -->
 </section>
 {% endblock %}
+
+<!-- lecture 63 -->
