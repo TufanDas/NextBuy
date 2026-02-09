@@ -21,6 +21,7 @@ from django.utils.encoding import force_bytes
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import EmailMessage
 
+import requests
 
 def user_register(request):
     if request.method == 'POST':
@@ -107,7 +108,21 @@ def user_login(request):
                 pass
             auth.login(request,user)
             messages.success(request, 'You are logen in.')
-            return redirect('dashboard')
+            url = request.META.get('HTTP_REFERER')
+            try:
+                query = requests.utils.urlparse(url).query
+                # print('query ->', query) 
+                # print('------')
+                # next=/cart/checkout/
+                
+                params = dict(x.split("=") for x in query.split('&'))
+                if 'next' in params:
+                    nextPage = params['next']
+                    return redirect(nextPage)
+                # print('params -> ', params) # params ->  {'next': '/cart/checkout/'}
+                # print('------')
+            except:
+                return redirect('dashboard')
         else:
             messages.error(request, 'Invalid login credentials..')
             return redirect('user_login')
