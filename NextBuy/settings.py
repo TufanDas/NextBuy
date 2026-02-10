@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     'store',
     'carts',
     'ORM',
+    
+    'orders',
 
     'rest_framework',
     'book_api',

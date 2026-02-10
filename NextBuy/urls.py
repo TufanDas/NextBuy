@@ -28,6 +28,7 @@ urlpatterns = [
     path('cart/', include('carts.urls')),
     path('orm/', include('ORM.urls')),
     path('student/', include('student.urls')),
+    path('orders/', include('orders.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 
