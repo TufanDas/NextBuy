@@ -6,6 +6,8 @@ from .models import Order, OrderProduct
 import datetime
 import json
 from .models import Payment
+
+
 # Create your views here.
 def payments(request):
     body = json.loads(request.body)
@@ -24,6 +26,26 @@ def payments(request):
     order.payment = payment
     order.is_ordered = True
     order.save()
+    
+    # move the cart items to the order product table
+    cart_item = CartItem.objects.filter(user=request.user)
+    
+    # reduce the quantity uof the sold products
+    for item in cart_item:
+        orderproduct = OrderProduct()
+        orderproduct.order = order.id
+        orderproduct.payment = payment
+        orderproduct.user_id = request.user.id
+        orderproduct.product_id = item.product
+        orderproduct.quantity = item.quantity
+        orderproduct.product_price = item.product.price
+        orderproduct.ordered = True
+        orderproduct.save()
+    # clear the cart
+    
+    #  Send order recived email to customer
+    
+    # send order number and transaction id back to sendData method via json response
     return render(request, 'orders/payments.html')
 
 
