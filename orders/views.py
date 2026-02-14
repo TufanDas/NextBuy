@@ -4,9 +4,26 @@ from carts.models import CartItem
 from .forms import OrderForm
 from .models import Order, OrderProduct
 import datetime
-
+import json
+from .models import Payment
 # Create your views here.
 def payments(request):
+    body = json.loads(request.body)
+    print(body)
+    
+    order = Order.objects.get(user=request.user, is_ordered=False, order_number  = body['orderId'])
+    # store the transatcion details in the payment  model
+    payment = Payment(
+        user = request.user,
+        payment_id = body['transID'],
+        payment_method = body['payment_method'],
+        amount_paid = order.order_total,
+        status = body['status']
+    )
+    payment.save()
+    order.payment = payment
+    order.is_ordered = True
+    order.save()
     return render(request, 'orders/payments.html')
 
 
@@ -55,7 +72,8 @@ def place_order(request, total=0, grand_total=0):
             yr = int(datetime.date.today().strftime('%Y'))
             dt = int(datetime.date.today().strftime('%d'))
             mt = int(datetime.date.today().strftime('%m'))
-            d = datetime.date(yr,dt,mt)
+            print("--->",mt)
+            d = datetime.date(yr,mt,dt)
             current_date = d.strftime("%Y%d%m")  #20020322
             
             order_number  = current_date+str(data.id) #20020322 + 1 -> unique order_number

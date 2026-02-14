@@ -105,7 +105,11 @@
                         <p class="text-center mb-3">
                             <img src="{% static './images/misc/payments.png' %}" height="26">
                         </p>
-                        <a href="{% url 'checkout' %}" class="btn btn-primary btn-block"> Make Payment </a>
+                        
+                        <div id="paypal-button-container">
+                            <!-- paypal buttton will load -->
+
+                        </div>
                     </div> <!-- card-body.// -->
                 </div> <!-- card.// -->
 
@@ -116,4 +120,91 @@
         <!-- ============================ COMPONENT 1 END .// ================================= -->
     </div> <!-- container .//  -->
 </section>
+
+
+<script>
+
+    function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+
+
+let amount = "{{ grand_total }}"
+var url = "{% url 'payments' %}"
+var csrftoken = getCookie('csrftoken');
+var orderID = "{{ order.order_number }}"
+var payment_method = 'PayPal'
+
+paypal.Buttons({
+
+    // style:{
+    //     color:'blue',
+    //     shape: 'rect',
+    //     label:'pay',
+    //     height:40
+    // },
+
+// AVBSMqNtoZ1IUO6lrSe6-vm9AIV1ZKN8CgXu_nINRs80xELRs650mh3yR62groIUg-GCe590d_EFOG60
+// AVBSMqNtoZ1IUO6lrSe6-vm9AIV1ZKN8CgXu_nINRs80xELRs650mh3yR62groIUg-GCe590d_EFOG60
+
+    // set up the transaction
+    // this function is run autometically when user click in PayPal button
+    createOrder:function(data, actions){
+        return actions.order.create({ // create a PayPal order
+            purchase_units:[{ // here define payment object of the user amount for pay
+                amount:{
+                    value: amount,
+                }
+            }]
+        });
+    },
+
+//finalize the transaction means runs after Payment successfull
+    onApprove: function(data, actions){
+
+        //  here cutoff the actual amount from the user account
+        return actions.order.capture().then(function(details){
+            // show a success message ✅ to the buyer 
+            console.log(details);   // store the transsaction details like(transaction id, payer info, status, amount)
+
+            sendData(); // here send the paymen info to the django backend
+
+            // function to send the data to the view function
+            function sendData() {
+                // fetch function handle the request and response
+                fetch(url, {
+                    method:"POST", // data will send in POST method
+                    
+                    // header part
+                    headers:{
+                        "Content-type": "application/json",
+                        "X-CSRFToken":  csrftoken // csrf token
+                    },
+                    body:JSON.stringify({
+                    order_id : orderID,
+                    transID : details.id,
+                    payment_method:payment_method,
+                    status: details.status,
+                    }),
+                })
+                // .then(response => response.json())
+                // .then(data => console.log(data));
+            }
+        });
+    }
+}).render('#paypal-button-container');
+</script>
 {% endblock %}
