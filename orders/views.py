@@ -6,6 +6,13 @@ from .models import Order, OrderProduct
 import datetime
 import json
 from .models import Payment
+from store.models import Product
+
+# order recived email
+from django.template.loader import render_to_string
+from django.core.mail import EmailMessage
+
+import requests
 
 
 # Create your views here.
@@ -47,10 +54,23 @@ def payments(request):
         orderproduct.variations.set(product_variation)
         orderproduct.save()
         
-    # reduce the quantity uof the sold products
+        # reduce the quantity uof the sold products
+        product = Product.objects.get(id=item.product_id)
+        product.stock -= item.quantity
+        product.save()
+        
     # clear the cart
+    CartItem.objects.filter(user=request.user).delete()
     
     #  Send order recived email to customer
+    mail_subject = "Thank You for your order!"
+    massege = render_to_string('orders/order_recived_email.html', {
+        'user':request.user,
+        'order': order,
+    })
+    to_email = request.user.email
+    send_email = EmailMessage(mail_subject, massege, to=[to_email])
+    send_email.send()
     
     # send order number and transaction id back to sendData method via json response
     return render(request, 'orders/payments.html')
