@@ -30,7 +30,6 @@ def payments(request):
     # move the cart items to the order product table
     cart_item = CartItem.objects.filter(user=request.user)
     
-    # reduce the quantity uof the sold products
     for item in cart_item:
         orderproduct = OrderProduct()
         orderproduct.order = order.id
@@ -41,6 +40,14 @@ def payments(request):
         orderproduct.product_price = item.product.price
         orderproduct.ordered = True
         orderproduct.save()
+        
+        cart_item = CartItem.objects.get(id=item.id)
+        product_variation = CartItem.variations.all()
+        orderproduct = OrderProduct.objects.get(id=orderproduct.id)
+        orderproduct.variations.set(product_variation)
+        orderproduct.save()
+        
+    # reduce the quantity uof the sold products
     # clear the cart
     
     #  Send order recived email to customer
