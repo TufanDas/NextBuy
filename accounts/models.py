@@ -7,20 +7,9 @@ from django.contrib.auth.models import PermissionsMixin
 
 
 class MyAccountManager(BaseUserManager):
-    """
-    Custom manager for the Account model.
-    This overrides the default Django user manager to use email instead of username
-    as the primary login field.
-    """
 
     # Create a regular user
     def create_user(self, first_name, last_name, username, email, password=None):
-        """
-        Creates and returns a standard user.
-        - first_name, last_name, username, email are required.
-        - password is optional (but should usually be provided).
-        """
-
         # Validation: ensure email is provided
         if not email:
             raise ValueError('User must have an email address.')
@@ -109,15 +98,22 @@ class Account(AbstractBaseUser,PermissionsMixin):
     
     # Permission-related methods for Django’s authentication system
     def has_perm(self, perm=None, obj=None):
-        """
-        Returns True if the user has a specific permission.
-        Here, we are simplifying by allowing admins to have all permissions.
-        """
         return self.is_admin
     
     def has_module_perms(self, app_label):
-        """
-        Returns True if the user has permissions to view the app `app_label`.
-        For simplicity, all users have access to all apps in this implementation.
-        """
         return True
+    
+class UserProfile(models.Model):
+    user = models.OneToOneField(Account, on_delete=models.CASCADE)
+    address_line_1 = models.CharField(blank=True, max_length=100)
+    address_line_2 = models.CharField(blank=True, max_length=100)
+    profile_picture = models.ImageField(blank=True, upload_to='userprofile')
+    city = models.CharField(blank=True, max_length=20)
+    state = models.CharField(blank=True, max_length=20)
+    country = models.CharField(blank=True, max_length=20)
+    
+    def __str__(self):
+        return self.user.first_name
+    
+    def full_address(self):
+        return f'{self.address_line_1} {self.address_line_2}'

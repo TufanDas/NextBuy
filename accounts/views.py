@@ -5,8 +5,8 @@ from category.models import Category
 from carts.views import _cart_id,CartItem
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
-from .forms import RegistrationForm
-from .models import Account
+from .forms import RegistrationForm, UserForm, UserProfileForm
+from .models import Account, UserProfile
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from carts.models import Cart,CartItem
@@ -23,6 +23,9 @@ from django.core.mail import EmailMessage
 
 import requests
 
+from orders.models import Order
+
+
 def user_register(request):
     if request.method == 'POST':
         form = RegistrationForm(request.POST)
@@ -36,6 +39,12 @@ def user_register(request):
             user = Account.objects.create_user(first_name=first_name, last_name=last_name, email=email, username=username,  password=password)
             user.phone_number = phone_number
             user.save()
+            
+            # create user profile
+            profile = UserProfile()
+            profile.user_id = user.id
+            profile.profile_picture = 'default/default-user.png'
+            profile.save()
 
             # user activation through email varifaication
             current_site = get_current_site(request)
@@ -154,7 +163,13 @@ def account_activation(request, uidb64, token):
 
 @login_required(login_url='user_login')
 def dashboard(request):
-    return render(request,'accounts/dashboard.html')
+    orders = Order.objects.order_by('created_at').filter(user_id=request.user, is_ordered=True)
+    orders_count = orders.count()
+    print("Tp")
+    context ={
+        'order_count':orders_count,
+    }
+    return render(request,'accounts/dashboard.html', context)
     return HttpResponse('dashboard ok')
 
 
@@ -219,3 +234,34 @@ def reset_password(request):
             return redirect('reset_password')
     else:
         return render(request, 'accounts/reset_password.html')
+    
+    
+def my_orders(request):
+    orders = Order.objects.filter(user=request.user, is_ordered=True).order_by('-created_at')
+    context = {
+        'orders':orders
+    }
+    return render(request, 'accounts/my_orders.html', context)
+
+
+def edit_profile(request):
+    userprofile = get_object_or_404(UserProfile, user=request.user)
+    if request.method == 'POST':
+        user_form = UserForm(request.POST, instance=request.user) # update the profile
+        profile_form = UserProfileForm(request.POST, request.FILES, instance=userprofile)
+        
+        if user_form.is_valid() and profile_form.is_valid():
+            user_form.save()
+            profile_form.save()
+            messages.success(request, 'your profile has been updated.')
+            return redirect('edit_profile')
+    else:
+        user_form = UserForm(instance=request.user)
+        profile_form = UserProfileForm(instance=userprofile)
+    
+    context = {
+        'user_form':user_form,
+        'profile_form':profile_form,
+        'userprofile':userprofile
+    }
+    return render(request, 'accounts/edit_profile.html', context)
