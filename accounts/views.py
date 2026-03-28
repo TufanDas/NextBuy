@@ -23,7 +23,7 @@ from django.core.mail import EmailMessage
 
 import requests
 
-from orders.models import Order
+from orders.models import Order, OrderProduct
 
 
 def user_register(request):
@@ -165,12 +165,15 @@ def account_activation(request, uidb64, token):
 def dashboard(request):
     orders = Order.objects.order_by('created_at').filter(user_id=request.user, is_ordered=True)
     orders_count = orders.count()
-    print("Tp")
+    userprofile = UserProfile.objects.get(user_id=request.user.id)
+    print("user profile = >>> :", userprofile.profile_picture)
+    print("user profile = >>> :", userprofile.profile_picture.url)
     context ={
         'order_count':orders_count,
+        'userprofile':userprofile,
     }
     return render(request,'accounts/dashboard.html', context)
-    return HttpResponse('dashboard ok')
+    # return HttpResponse('dashboard ok')
 
 
 def forgot_password(request):
@@ -237,13 +240,16 @@ def reset_password(request):
     
     
 def my_orders(request):
+    print("My orders is called....")
     orders = Order.objects.filter(user=request.user, is_ordered=True).order_by('-created_at')
+    print("orders = ", orders)
     context = {
         'orders':orders
     }
     return render(request, 'accounts/my_orders.html', context)
 
 
+@login_required(login_url='user_login')
 def edit_profile(request):
     userprofile = get_object_or_404(UserProfile, user=request.user)
     if request.method == 'POST':
@@ -265,3 +271,54 @@ def edit_profile(request):
         'userprofile':userprofile
     }
     return render(request, 'accounts/edit_profile.html', context)
+
+
+@login_required(login_url='user_login')
+def change_password(request):
+    if request.method == 'POST':
+        
+        current_password = request.POST['current_password']
+        new_password = request.POST['new_password']
+        confirm_password = request.POST['confirm_password']
+        
+        user = Account.objects.get(username__exact=request.user.username) #iexact is case insensitive
+        
+        if new_password == confirm_password:
+            success = user.check_password(current_password)
+            if success:
+                user.set_password(new_password) # built in function including hashing
+                user.save()
+                # auth.logout(request) # other thing logout user after chenging the password
+                messages.success(request, "password updatesd successfully")
+                return redirect('change_password')
+            else:
+                messages.error(request, 'please enter a valid current password')
+                return redirect('change_password')
+        else:
+            messages.error(request, "Password does not matched.")
+            return redirect('change_password')
+        
+    context = {
+        
+    }
+    return render(request, 'accounts/change_password.html', context)
+
+
+
+@login_required(login_url='user_login')
+def order_detail(request, order_id):
+    order_detail = OrderProduct.objects.filter(order__order_number=order_id)
+    order = Order.objects.get(order_number=order_id)
+    print(f"Order Details = {order_detail}")
+    print(f"Order = {order}")
+    subtotal = 0
+    
+    for i in order_detail:
+        subtotal += i.product_price * i.quantity
+
+    context = {
+        'order_detail':order_detail,
+        'order':order,    
+        'subtotal':subtotal,    
+    }
+    return render(request, 'accounts/order_detail.html', context)
