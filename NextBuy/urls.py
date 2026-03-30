@@ -23,5 +23,7 @@ urlpatterns = [
 """
 
 Django Ecommerce Advanced Project - 96 Edit Profile Functionality
-https://www.youtube.com/watch?v=PLLhxMLu_Wo&list=PLFNQLcwO1GaZg65xZ1PrlOY5mP4bnedaT&index=103
+https://www.youtube.com/watch?v=Wfjgd-1Z6fA&list=PLFNQLcwO1GaZIcsC9aG50ipBWwceehw1d&index=2
+
+timestamp: 06:55:15
 """
