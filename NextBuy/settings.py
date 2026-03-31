@@ -43,17 +43,22 @@ INSTALLED_APPS = [
     'store',
     'carts',
     'ORM',
-    
     'orders',
 
     'rest_framework',
     'book_api',
     'student',
+    
+    # fake admin honeypot 
+    'admin_honeypot',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # ...
+    'django_session_timeout.middleware.SessionTimeoutMiddleware',
+    # ...
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -64,6 +69,11 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# SESSION_EXPIRE_SECONDS = 3600  # 1 hour
+SESSION_EXPIRE_SECONDS = 60  # 60 seconds for testing purposes
+SESSION_EXPIRE_AFTER_LAST_ACTIVITY = True
+SESSION_TIMEOUT_REDIRECT = 'account/user-login/'  
 
 ROOT_URLCONF = 'NextBuy.urls'
 
