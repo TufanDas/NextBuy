@@ -24,7 +24,10 @@ from django.core.mail import EmailMessage
 import requests
 
 from orders.models import Order, OrderProduct
-
+from accounts import services as account_service
+from carts import services as cart_service
+import utils
+from orders import services as order_service
 
 def user_register(request):
     if request.method == 'POST':
@@ -36,7 +39,9 @@ def user_register(request):
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
             username = email.split("@")[0]
-            user = Account.objects.create_user(first_name=first_name, last_name=last_name, email=email, username=username,  password=password)
+
+            # user = Account.objects.create_user(first_name=first_name, last_name=last_name, email=email, username=username,  password=password)
+            user = account_service.manage_account_service.create_account(first_name,last_name,email,username,password)
             user.phone_number = phone_number
             user.save()
             
@@ -72,16 +77,19 @@ def user_login(request):
     if request.method == 'POST':
         email = request.POST['email']
         password = request.POST['password']
-        print(f"Email :{email}")
-        print(f"password :{password}")
+        print(f"Login Email :{email}")
+        print(f"Login password :{password}")
 
         user = auth.authenticate(email=email, password=password)
         if user is not None:
             try:
-                cart = Cart.objects.get(cart_id=_cart_id(request))
-                is_cart_item_exists = CartItem.objects.filter(cart=cart).exists()
+                cart_id = utils.manage_get_session_key._get_cart_id(request)
+                # get the cart object
+                cart = cart_service.manage_cart_service.get_cart(cart_id)
+                is_cart_item_exists = cart_service.manage_cart_item_service.cart_item_exists_or_not(cart)
+                # is_cart_item_exists = CartItem.objects.filter(cart=cart).exists()
                 if is_cart_item_exists:
-                    cart_item = CartItem.objects.filter(cart=cart)
+                    cart_item = cart_service.manage_cart_item_service.get_cart_item(cart)
                     print("Cart item is : " , cart_item)
                     
                     # getting the product variation by cart id
@@ -91,25 +99,27 @@ def user_login(request):
                        product_variation.append(list(varistion)) # convert the queryset to list and append to the product_variation list
                        
                     # getting the cart item from the user to access his product variation
-                    cart_item = CartItem.objects.filter(user=user)
+                    cart_item = cart_service.manage_cart_item_service.get_cart_item_by_user(user=user)
+                    
                     ex_var_list = []
                     id = []
+                    
                     for item in cart_item:
                         exting_variation = item.variations.all() 
                         ex_var_list.append(list(exting_variation))
                         id.append(item.id)
                     
-                    
                     for pr in product_variation:
                         if pr in ex_var_list:
                             index = ex_var_list.index(pr)
                             item_id = id[index]
-                            item = CartItem.objects.get(id=item_id)
+                            # item = CartItem.objects.get(id=item_id)
+                            item = cart_service.manage_cart_item_service.get_cart_item_by_id(item_id)
                             item.quantity += 1
                             item.user = user
                             item.save()
                         else:
-                            cart_item = CartItem.objects.filter(cart=cart)
+                            cart_item = cart_service.manage_cart_item_service.get_cart_item(cart)
                             for item in cart_item:
                                 item.user = user
                                 item.save()
@@ -123,7 +133,6 @@ def user_login(request):
                 # print('query ->', query) 
                 # print('------')
                 # next=/cart/checkout/
-                
                 params = dict(x.split("=") for x in query.split('&'))
                 if 'next' in params:
                     nextPage = params['next']
@@ -137,12 +146,12 @@ def user_login(request):
             return redirect('user_login')
     return render(request, 'accounts/user_login.html')
 
+
 @login_required(login_url='user_login')
 def user_logout(request):
     auth.logout(request)
     messages.success(request, 'You are logged out.')
     return redirect('user_login')
-    # return render(request, 'accounts/user_logout.html')
 
 
 def account_activation(request, uidb64, token):
@@ -161,30 +170,39 @@ def account_activation(request, uidb64, token):
     return redirect('user_login')
     
 
+# @login_required(login_url='user_login')
+# def dashboard(request):
+#     orders = Order.objects.order_by('created_at').filter(user_id=request.user, is_ordered=True)
+#     orders_count = orders.count()
+#     userprofile = UserProfile.objects.get(user_id=request.user.id)
+#     print("user profile = >>> :", userprofile.profile_picture)
+#     print("user profile = >>> :", userprofile.profile_picture.url)
+#     context ={
+#         'order_count':orders_count,
+#         'userprofile':userprofile,
+#     }
+#     return render(request,'accounts/dashboard.html', context)
+
+
 @login_required(login_url='user_login')
 def dashboard(request):
-    orders = Order.objects.order_by('created_at').filter(user_id=request.user, is_ordered=True)
-    orders_count = orders.count()
-    userprofile = UserProfile.objects.get(user_id=request.user.id)
-    print("user profile = >>> :", userprofile.profile_picture)
-    print("user profile = >>> :", userprofile.profile_picture.url)
-    context ={
-        'order_count':orders_count,
-        'userprofile':userprofile,
-    }
+    # gettig the order_count and user_profile data
+    context = account_service.manage_dashboard_service.get_dashboard_data(request.user)
     return render(request,'accounts/dashboard.html', context)
-    # return HttpResponse('dashboard ok')
 
 
 def forgot_password(request):
     if request.method == 'POST':
         email = request.POST['email']
-        if Account.objects.filter(email=email).exists():
-            user = Account.objects.get(email__exact=email) # case sensitive exact 
+        account_exists = account_service.manage_account_service.account_exists_or_not(email)
+        if account_exists:
+            # get user by email
+            user = account_service.manage_account_service.get_user_by_email(email)
+            # user = Account.objects.get(email__exact=email) # case sensitive exact 
             print("Account has the exists..")
 
             # reset password
-            current_site = get_current_site(request)
+            current_site = get_current_site(request) #returns the current website/domain info based on the request.
             mail_subject = "Reset Your Password."
             massege = render_to_string('accounts/reset_password_email.html', {
                 'user':user,
@@ -207,7 +225,10 @@ def forgot_password(request):
 def reset_password_validate(request, uidb64, token):
     try:
         uid = urlsafe_base64_decode(uidb64).decode()
-        user = Account._default_manager.get(pk=uid)
+        
+        # get the user by id
+        user = Account._default_manager.get(pk=uid) # Works even if manager is customized
+    
     except(TypeError, ValueError, OverflowError, Account.DoesNotExist):
         user = None
     
@@ -226,7 +247,8 @@ def reset_password(request):
 
         if password == confirm_password:
             uid = request.session.get('uid')
-            user = Account.objects.get(pk=uid)
+            # user = Account.objects.get(pk=uid)
+            user = account_service.manage_account_service.get_user_by_id(uid)
             user.set_password(password) # this function is hashed the password
             print(f"Checkd The user password is : {user.set_password(password)}")
             user.save()
@@ -241,7 +263,7 @@ def reset_password(request):
     
 def my_orders(request):
     print("My orders is called....")
-    orders = Order.objects.filter(user=request.user, is_ordered=True).order_by('-created_at')
+    orders = order_service.manage_order_service.get_user_orders(request.user)
     print("orders = ", orders)
     context = {
         'orders':orders
@@ -281,8 +303,8 @@ def change_password(request):
         new_password = request.POST['new_password']
         confirm_password = request.POST['confirm_password']
         
-        user = Account.objects.get(username__exact=request.user.username) #iexact is case insensitive
-        
+        # get user by username
+        user = account_service.manage_account_service.get_user_by_username(request.user.username)
         if new_password == confirm_password:
             success = user.check_password(current_password)
             if success:
@@ -307,8 +329,14 @@ def change_password(request):
 
 @login_required(login_url='user_login')
 def order_detail(request, order_id):
-    order_detail = OrderProduct.objects.filter(order__order_number=order_id)
-    order = Order.objects.get(order_number=order_id)
+
+    # get orderProduct details by order_id
+    order_detail = order_service.manage_order_service.get_order_by_order_id(order_id)
+    # order_detail = OrderProduct.objects.filter(order__order_number=order_id)
+    
+    # get order by order_id
+    order = order_service.manage_order_service.get_order_by_id(order_id)
+    # order = Order.objects.get(order_number=order_id)
     print(f"Order Details = {order_detail}")
     print(f"Order = {order}")
     subtotal = 0

@@ -6,6 +6,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.contrib.auth.decorators import login_required
 
 
+# get the session_key for every request
 def _cart_id(request):
     cart = None
     cart = request.session.session_key

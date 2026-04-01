@@ -105,6 +105,7 @@ AUTH_USER_MODEL = 'accounts.Account'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
+        # 'NAME': 'NextBuy',
         'NAME': 'NextBuyNew',
         'USER': 'postgres',
         'PASSWORD': '2024',

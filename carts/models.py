@@ -3,6 +3,7 @@ from store.models import Product, Variation
 from accounts.models import Account
 # Create your models here.
 class Cart(models.Model):
+    # store the session_key for not loged in user
     cart_id  = models.CharField(max_length=250, blank=True)
     date  = models.DateField(auto_now_add=True)
 
