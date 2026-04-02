@@ -5,6 +5,11 @@ from .models import Cart,CartItem
 from django.core.exceptions import ObjectDoesNotExist
 from django.contrib.auth.decorators import login_required
 
+from carts import services as cart_service
+from django.shortcuts import redirect
+
+from django.shortcuts import render
+from django.core.exceptions import ObjectDoesNotExist
 
 # get the session_key for every request
 def _cart_id(request):
@@ -78,120 +83,234 @@ def _cart_id(request):
 
 
 # - button to decrease the cart item quantity by 1 and if the quantity is 0 then delete the cart item
-
-# def remove_cart
 def subtract_cart(request, product_id, cart_item_id):
-    product = Product.objects.get(id=product_id)
-    # try:
-    #     cart = Cart.objects.get(cart_id=_cart_id(request))
-    # except Cart.DoesNotExist:
-    #     cart = Cart.objects.create(
-    #         cart_id = _cart_id(request),
-    #     )
-    # cart.save()
+    product = cart_service.manage_cart_item_service.get_product(product_id)
+
     try:
-        if request.user.is_authenticated:  
-            cart_item = CartItem.objects.get(product=product, user=request.user, id=cart_item_id)
+        if request.user.is_authenticated:
+            cart_item = cart_service.manage_cart_item_service.get_cart_item_for_user(
+                product=product,
+                user=request.user,
+                cart_item_id=cart_item_id
+            )
         else:
-            cart = Cart.objects.get(cart_id=_cart_id(request))
-            cart_item = CartItem.objects.get(product=product,cart=cart, id=cart_item_id)
-        if cart_item.quantity > 1:
-            cart_item.quantity -= 1
-            cart_item.save()
-        else:
-            cart_item.delete()
-    except CartItem.DoesNotExist:
-        cart_item = CartItem.objects.create(
-            product = product,
-            quantity = 1,
-            cart = cart,
-        ) 
-        cart_item.save() 
+            cart = cart_service.manage_cart_item_service.get_cart(_cart_id(request))
+
+            cart_item = cart_service.manage_cart_item_service.get_cart_item_for_guest(
+                product=product,
+                cart=cart,
+                cart_item_id=cart_item_id
+            )
+
+        cart_service.manage_cart_item_service.decrease_quantity(cart_item)
+
+    except Exception:
+        # fallback create
+        cart = cart_service.manage_cart_item_service.get_cart(_cart_id(request))
+
+        cart_service.manage_cart_item_service.create_cart_item(
+            product=product,
+            cart=cart
+        )
     return redirect('cart')
+
+# def subtract_cart(request, product_id, cart_item_id):
+#     product = Product.objects.get(id=product_id)
+
+#     try:
+#         if request.user.is_authenticated:  
+#             cart_item = CartItem.objects.get(product=product, user=request.user, id=cart_item_id)
+#         else:
+#             cart = Cart.objects.get(cart_id=_cart_id(request))
+#             cart_item = CartItem.objects.get(product=product,cart=cart, id=cart_item_id)
+#         if cart_item.quantity > 1:
+#             cart_item.quantity -= 1
+#             cart_item.save()
+#         else:
+#             cart_item.delete()
+#     except CartItem.DoesNotExist:
+#         cart_item = CartItem.objects.create(
+#             product = product,
+#             quantity = 1,
+#             cart = cart,
+#         ) 
+#         cart_item.save() 
+#     return redirect('cart')
 
 
 def remove_cart_item(request, product_id, cart_item_id):
-    product = get_object_or_404(Product, id=product_id)    
+    product = cart_service.manage_cart_item_service.get_product(product_id)
     if request.user.is_authenticated:
-        cart_item = CartItem.objects.get(product=product, user=request.user, id=cart_item_id)    
+        cart_item = cart_service.manage_cart_item_service.get_cart_item_for_user(
+            product=product,
+            user=request.user,
+            cart_item_id=cart_item_id
+        )
     else:
-        cart = Cart.objects.get(cart_id = _cart_id(request)) # for non loged in users
-        cart_item = CartItem.objects.get(product=product, cart=cart, id=cart_item_id)
-    cart_item.delete()
+        cart = cart_service.manage_cart_item_service.get_cart(_cart_id(request))
+
+        cart_item = cart_service.manage_cart_item_service.get_cart_item_for_guest(
+            product=product,
+            cart=cart,
+            cart_item_id=cart_item_id
+        )
+
+    cart_service.manage_cart_item_service.delete_cart_item(cart_item)
     return redirect('cart')
 
+# def remove_cart_item(request, product_id, cart_item_id):
+#     product = get_object_or_404(Product, id=product_id)    
+#     if request.user.is_authenticated:
+#         cart_item = CartItem.objects.get(product=product, user=request.user, id=cart_item_id)    
+#     else:
+#         cart = Cart.objects.get(cart_id = _cart_id(request)) # for non loged in users
+#         cart_item = CartItem.objects.get(product=product, cart=cart, id=cart_item_id)
+#     cart_item.delete()
+#     return redirect('cart')
 
-# Create your views here.
+
+
 def cart(request):
-    
+
     try:
-        total = 0
-        qunatity = 0
-        tax = 0
-        grand_total = 0
-        cart_items = []
         if request.user.is_authenticated:
-            # for loged in users
-            cart_items = CartItem.objects.filter(user=request.user, is_active=True)
-        else:    
-            # for non loged in users
-            cart = Cart.objects.get(cart_id=_cart_id(request))
-            cart_items = CartItem.objects.filter(cart=cart, is_active=True)
+            cart_items = cart_service.manage_cart_service.get_cart_items(
+                user=request.user
+            )
+        else:
+            cart = cart_service.manage_cart_service.get_cart(_cart_id(request))
 
-        for cart_item in cart_items:
-            total += (cart_item.product.price * cart_item.quantity)
-            qunatity += cart_item.quantity
+            cart_items = cart_service.manage_cart_service.get_cart_items(
+                cart=cart
+            )
 
-        tax = (total * 2) / 100
-        grand_total = total + tax
+        totals = cart_service.manage_cart_service.calculate_cart_totals(cart_items)
 
     except ObjectDoesNotExist:
-        pass
+        cart_items = []
+        totals = {
+            "total": 0,
+            "quantity": 0,
+            "tax": 0,
+            "grand_total": 0
+        }
 
     context = {
-        'total': total,
-        'quantity': qunatity,
         'cart_items': cart_items,
-        'tax': tax,
-        'grand_total': grand_total
+        'total': totals['total'],
+        'quantity': totals['quantity'],
+        'tax': totals['tax'],
+        'grand_total': totals['grand_total']
     }
-    return render(request, 'store/cart.html', context)    
+    return render(request, 'store/cart.html', context)
+
+# Create your views here.
+# def cart(request):
+    
+#     try:
+#         total = 0
+#         qunatity = 0
+#         tax = 0
+#         grand_total = 0
+#         cart_items = []
+#         if request.user.is_authenticated:
+#             # for loged in users
+#             cart_items = CartItem.objects.filter(user=request.user, is_active=True)
+#         else:    
+#             # for non loged in users
+#             cart = Cart.objects.get(cart_id=_cart_id(request))
+#             cart_items = CartItem.objects.filter(cart=cart, is_active=True)
+
+#         for cart_item in cart_items:
+#             total += (cart_item.product.price * cart_item.quantity)
+#             qunatity += cart_item.quantity
+
+#         tax = (total * 2) / 100
+#         grand_total = total + tax
+
+#     except ObjectDoesNotExist:
+#         pass
+
+#     context = {
+#         'total': total,
+#         'quantity': qunatity,
+#         'cart_items': cart_items,
+#         'tax': tax,
+#         'grand_total': grand_total
+#     }
+#     return render(request, 'store/cart.html', context)    
+
 
 @login_required(login_url='user_login')
 def checkout(request):
-    total = 0
-    qunatity = 0
-    tax = 0
-    grand_total = 0
-    cart_items = []
 
     try:
         if request.user.is_authenticated:
-            # for loged in users
-            cart_items = CartItem.objects.filter(user=request.user, is_active=True)
-        else:    
-            # for non loged in users
-            cart = Cart.objects.get(cart_id=_cart_id(request))
-            cart_items = CartItem.objects.filter(cart=cart, is_active=True)
+            cart_items = cart_service.manage_cart_service.get_cart_items(
+                user=request.user
+            )
+        else:
+            cart = cart_service.manage_cart_service.get_cart(_cart_id(request))
 
-        for cart_item in cart_items:
-            total += (cart_item.product.price * cart_item.quantity)
-            qunatity += cart_item.quantity
+            cart_items = cart_service.manage_cart_service.get_cart_items(
+                cart=cart
+            )
 
-        tax = (total * 2) / 100
-        grand_total = total + tax
+        totals = cart_service.manage_cart_service.calculate_cart_totals(cart_items)
 
     except ObjectDoesNotExist:
-        pass
+        cart_items = []
+        totals = {
+            "total": 0,
+            "quantity": 0,
+            "tax": 0,
+            "grand_total": 0
+        }
 
     context = {
-        'total': total,
-        'quantity': qunatity,
         'cart_items': cart_items,
-        'tax': tax,
-        'grand_total': grand_total
+        'total': totals['total'],
+        'quantity': totals['quantity'],
+        'tax': totals['tax'],
+        'grand_total': totals['grand_total']
     }
     return render(request, 'store/checkout.html', context)
+
+# @login_required(login_url='user_login')
+# def checkout(request):
+#     total = 0
+#     qunatity = 0
+#     tax = 0
+#     grand_total = 0
+#     cart_items = []
+
+#     try:
+#         if request.user.is_authenticated:
+#             # for loged in users
+#             cart_items = CartItem.objects.filter(user=request.user, is_active=True)
+#         else:    
+#             # for non loged in users
+#             cart = Cart.objects.get(cart_id=_cart_id(request))
+#             cart_items = CartItem.objects.filter(cart=cart, is_active=True)
+
+#         for cart_item in cart_items:
+#             total += (cart_item.product.price * cart_item.quantity)
+#             qunatity += cart_item.quantity
+
+#         tax = (total * 2) / 100
+#         grand_total = total + tax
+
+#     except ObjectDoesNotExist:
+#         pass
+
+#     context = {
+#         'total': total,
+#         'quantity': qunatity,
+#         'cart_items': cart_items,
+#         'tax': tax,
+#         'grand_total': grand_total
+#     }
+#     return render(request, 'store/checkout.html', context)
 
 
 #  add to the cart againt a single product by id
