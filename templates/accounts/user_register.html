@@ -1,7 +1,13 @@
 {% extends 'base.html' %}
+{% include 'oauth/google_login.html' %}
 
 {% block content %}
 <!-- ========================= SECTION CONTENT ========================= -->
+{% block oauth %}
+{% endblock %}
+
+
+<!-- ---------------------------------- -->
 <section class="section-content padding-y">
 <!-- ============================ COMPONENT REGISTER   ================================= -->
 	<div class="card mx-auto" style="max-width:520px; margin-top:40px;">

@@ -77,6 +77,15 @@ SESSION_TIMEOUT_REDIRECT = 'account/user-login/'
 
 ROOT_URLCONF = 'NextBuy.urls'
 
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "unique-snowflake",
+    }
+}
+
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
