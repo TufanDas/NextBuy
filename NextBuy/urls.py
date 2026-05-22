@@ -5,6 +5,7 @@ from django.conf.urls.static import static
 from django.conf import settings
 
 urlpatterns = [
+    path('super-admin/', include('super_admin.urls')),
     path('api/', include('book_api.urls')),
     path('secure-login/', admin.site.urls),
     # fake admin honeypot
@@ -20,12 +21,3 @@ urlpatterns = [
     # OAUTH path
     path('oauth/', include('allauth.urls'))
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-
-"""
-
-Django Ecommerce Advanced Project - 96 Edit Profile Functionality
-https://www.youtube.com/watch?v=Wfjgd-1Z6fA&list=PLFNQLcwO1GaZIcsC9aG50ipBWwceehw1d&index=2
-
-timestamp: 07:16:17
-"""
