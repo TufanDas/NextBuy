@@ -48,7 +48,7 @@ INSTALLED_APPS = [
 
     'rest_framework',
     'book_api',
-    'student',
+
     
     # fake admin honeypot 
     'admin_honeypot',
