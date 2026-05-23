@@ -12,7 +12,6 @@ category_service = CategoryService() # class based service
 class CategoryPageView(View):
 
     def get(self, request):
-
         categories = category_service.get_all_categories()
         form = CategoryForm()
 
@@ -29,6 +28,7 @@ class CategoryCreateView(View):
     def post(self, request):
 
         form = CategoryForm(request.POST, request.FILES)
+        print("Post data:", request.POST)
 
         if form.is_valid():
 
