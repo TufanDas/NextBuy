@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Category CRUD</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <div class="row">
+
+        <div class="col-lg-5">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h3 class="mb-4">Create Category</h3>
+
+                    <form id="categoryForm" enctype="multipart/form-data">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            {{ form.category_name.label_tag }}
+                            {{ form.category_name }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.slug.label_tag }}
+                            {{ form.slug }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.description.label_tag }}
+                            {{ form.description }}
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Category Image</label>
+
+                            <input
+                                    type="file"
+                                    name="cat_image"
+                                    id="imageInput"
+                                    class="form-control"
+                            >
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <img
+                                    id="previewImage"
+                                    src=""
+                                    class="img-fluid rounded d-none"
+                                    width="150"
+                            >
+
+                        </div>
+
+                        <button class="btn btn-dark w-100">
+                            Save Category
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-7">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h3 class="mb-4">All Categories</h3>
+
+                    <table class="table table-bordered align-middle">
+
+                        <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Slug</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+
+                        </thead>
+
+                        <tbody id="categoryTableBody">
+
+                        {% for category in categories %}
+
+                            <tr id="row-{{ category.id }}">
+
+                                <td>{{ category.id }}</td>
+
+                                <td>
+
+                                    {% if category.cat_image %}
+
+                                        <img
+                                                src="{{ category.cat_image.url }}"
+                                                width="60"
+                                                class="rounded"
+                                        >
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>{{ category.category_name }}</td>
+
+                                <td>{{ category.slug }}</td>
+
+                                <td>{{ category.description }}</td>
+
+                                <td>
+
+                                    <button
+                                            class="btn btn-danger btn-sm delete-btn"
+                                            data-id="{{ category.id }}"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    const imageInput = document.getElementById('imageInput');
+    const previewImage = document.getElementById('previewImage');
+
+    imageInput.addEventListener('change', function () {
+
+        const file = this.files[0];
+
+        if (file) {
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+
+                previewImage.src = e.target.result;
+                previewImage.classList.remove('d-none');
+
+            }
+
+            reader.readAsDataURL(file);
+
+        }
+
+    });
+
+</script>
+
+<script>
+
+    const form = document.getElementById('categoryForm');
+
+    form.addEventListener('submit', async function (e) {
+
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        const response = await fetch("{% url 'create_category' %}", {
+
+            method: 'POST',
+
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+
+            location.reload();
+
+        } else {
+
+            console.log(data.errors);
+
+        }
+
+    });
+
+</script>
+
+<script>
+
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+
+    deleteButtons.forEach(button => {
+
+        button.addEventListener('click', async function () {
+
+            const categoryId = this.dataset.id;
+
+            const response = await fetch(`/delete/${categoryId}/`, {
+
+                method: 'POST',
+
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+
+            });
+
+            const data = await response.json();
+
+            if (data.status === 'success') {
+
+                document.getElementById(`row-${categoryId}`).remove();
+
+            }
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>
