@@ -1,0 +1,109 @@
+<tr id="row-{{ order_product.id }}">
+
+    <td>{{ order_product.id }}</td>
+
+    <td>{{ order_product.order.order_number }}</td>
+
+    <td>
+
+        {% if order_product.payment %}
+
+            {{ order_product.payment.payment_id }}
+
+        {% endif %}
+
+    </td>
+
+    <td>{{ order_product.user.email }}</td>
+
+    <td>{{ order_product.product.product_name }}</td>
+
+    <td>
+
+        {% for variation in order_product.variations.all %}
+
+            <span class="badge bg-dark">
+
+                {{ variation.variation_category }} :
+                {{ variation.variation_value }}
+
+            </span>
+
+        {% endfor %}
+
+    </td>
+
+    <td>{{ order_product.quantity }}</td>
+
+    <td>₹ {{ order_product.product_price }}</td>
+
+    <td>
+
+        {% if order_product.ordered %}
+
+            <span class="badge bg-success">
+
+                Ordered
+
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-danger">
+
+                Pending
+
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>{{ order_product.created_at }}</td>
+
+    <td>
+
+        <button
+
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ order_product.id }}"
+            data-order="{{ order_product.order.id }}"
+            data-payment="{{ order_product.payment.id }}"
+            data-user="{{ order_product.user.id }}"
+            data-product="{{ order_product.product.id }}"
+            data-quantity="{{ order_product.quantity }}"
+            data-price="{{ order_product.product_price }}"
+            data-ordered="{{ order_product.ordered }}"
+
+            data-variations="
+
+            {% for variation in order_product.variations.all %}
+
+                {{ variation.id }},
+
+            {% endfor %}
+
+            "
+
+        >
+
+            Edit
+
+        </button>
+
+        <button
+
+            class="btn btn-danger btn-sm delete-btn"
+
+            data-id="{{ order_product.id }}"
+
+        >
+
+            Delete
+
+        </button>
+
+    </td>
+
+</tr>

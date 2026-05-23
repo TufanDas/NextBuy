@@ -1,0 +1,99 @@
+<tr id="row-{{ cart_item.id }}">
+
+    <td>{{ cart_item.id }}</td>
+
+    <td>
+
+        {% if cart_item.user %}
+
+            {{ cart_item.user.email }}
+
+        {% else %}
+
+            Guest
+
+        {% endif %}
+
+    </td>
+
+    <td>{{ cart_item.product.product_name }}</td>
+
+    <td>
+
+        {% for variation in cart_item.variations.all %}
+
+            <span class="badge bg-dark">
+
+                {{ variation.variation_category }} :
+                {{ variation.variation_value }}
+
+            </span>
+
+        {% endfor %}
+
+    </td>
+
+    <td>{{ cart_item.quantity }}</td>
+
+    <td>₹ {{ cart_item.sub_total }}</td>
+
+    <td>
+
+        {% if cart_item.is_active %}
+
+            <span class="badge bg-success">
+                Active
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-danger">
+                Inactive
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        <button
+
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ cart_item.id }}"
+            data-user="{{ cart_item.user.id }}"
+            data-product="{{ cart_item.product.id }}"
+            data-cart="{{ cart_item.cart.id }}"
+            data-quantity="{{ cart_item.quantity }}"
+            data-active="{{ cart_item.is_active }}"
+
+            data-variations="
+
+            {% for variation in cart_item.variations.all %}
+
+                {{ variation.id }},
+
+            {% endfor %}
+
+            "
+        >
+
+            Edit
+
+        </button>
+
+        <button
+
+                class="btn btn-danger btn-sm delete-btn"
+
+                data-id="{{ cart_item.id }}"
+        >
+
+            Delete
+
+        </button>
+
+    </td>
+
+</tr>

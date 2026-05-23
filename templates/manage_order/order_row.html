@@ -1,0 +1,115 @@
+<tr id="row-{{ order.id }}">
+
+    <td>{{ order.id }}</td>
+
+    <td>
+
+        {% if order.user %}
+
+            {{ order.user.email }}
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        {% if order.payment %}
+
+            {{ order.payment.payment_id }}
+
+        {% endif %}
+
+    </td>
+
+    <td>{{ order.order_number }}</td>
+
+    <td>{{ order.full_name }}</td>
+
+    <td>{{ order.phone }}</td>
+
+    <td>{{ order.email }}</td>
+
+    <td>{{ order.city }}</td>
+
+    <td>₹ {{ order.order_total }}</td>
+
+    <td>₹ {{ order.tax }}</td>
+
+    <td>
+
+        <span class="badge bg-dark">
+
+            {{ order.status }}
+
+        </span>
+
+    </td>
+
+    <td>
+
+        {% if order.is_ordered %}
+
+            <span class="badge bg-success">
+
+                Ordered
+
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-danger">
+
+                Pending
+
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        <button
+
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ order.id }}"
+            data-user="{{ order.user.id }}"
+            data-payment="{{ order.payment.id }}"
+            data-order_number="{{ order.order_number }}"
+            data-first_name="{{ order.first_name }}"
+            data-last_name="{{ order.last_name }}"
+            data-phone="{{ order.phone }}"
+            data-email="{{ order.email }}"
+            data-address1="{{ order.addres_line_1 }}"
+            data-address2="{{ order.addres_line_2 }}"
+            data-country="{{ order.country }}"
+            data-state="{{ order.state }}"
+            data-city="{{ order.city }}"
+            data-note="{{ order.order_note }}"
+            data-total="{{ order.order_total }}"
+            data-tax="{{ order.tax }}"
+            data-status="{{ order.status }}"
+            data-ip="{{ order.ip }}"
+            data-ordered="{{ order.is_ordered }}"
+        >
+
+            Edit
+
+        </button>
+
+        <button
+
+                class="btn btn-danger btn-sm delete-btn"
+
+                data-id="{{ order.id }}"
+        >
+
+            Delete
+
+        </button>
+
+    </td>
+
+</tr>

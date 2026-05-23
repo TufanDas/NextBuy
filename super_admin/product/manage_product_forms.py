@@ -1,0 +1,57 @@
+from django import forms
+from store.models import Product
+
+
+class ProductForm(forms.ModelForm):
+
+    class Meta:
+        model = Product
+
+        fields = [
+            'product_name',
+            'slug',
+            'description',
+            'price',
+            'images',
+            'stock',
+            'is_available',
+            'category'
+        ]
+
+        widgets = {
+
+            'product_name': forms.TextInput(attrs={
+                'class': 'form-control'
+            }),
+
+            'slug': forms.TextInput(attrs={
+                'class': 'form-control'
+            }),
+
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3
+            }),
+
+            'price': forms.NumberInput(attrs={
+                'class': 'form-control'
+            }),
+
+            'stock': forms.NumberInput(attrs={
+                'class': 'form-control'
+            }),
+
+            'category': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+
+            'is_available': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
+            }),
+
+            'images': forms.FileInput(attrs={
+                'class': 'form-control',
+                'id': 'imageInput'
+            })
+
+        }

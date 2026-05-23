@@ -1,0 +1,74 @@
+<tr id="row-{{ product.id }}">
+
+    <td>{{ product.id }}</td>
+
+    <td>
+
+        {% if product.images %}
+
+            <img
+                src="{{ product.images.url }}"
+                width="70"
+                class="rounded"
+            >
+
+        {% endif %}
+
+    </td>
+
+    <td>{{ product.product_name }}</td>
+
+    <td>{{ product.slug }}</td>
+
+    <td>{{ product.category.category_name }}</td>
+
+    <td>{{ product.price }}</td>
+
+    <td>{{ product.stock }}</td>
+
+    <td>
+
+        {% if product.is_available %}
+
+            <span class="badge bg-success">
+                Available
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-danger">
+                Not Available
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        <button
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ product.id }}"
+            data-name="{{ product.product_name }}"
+            data-slug="{{ product.slug }}"
+            data-description="{{ product.description }}"
+            data-price="{{ product.price }}"
+            data-stock="{{ product.stock }}"
+            data-category="{{ product.category.id }}"
+            data-available="{{ product.is_available }}"
+            data-image="{{ product.images.url }}"
+        >
+            Edit
+        </button>
+
+        <button
+            class="btn btn-danger btn-sm delete-btn"
+            data-id="{{ product.id }}"
+        >
+            Delete
+        </button>
+
+    </td>
+
+</tr>

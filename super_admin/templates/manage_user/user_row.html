@@ -1,0 +1,78 @@
+<tr id="row-{{ user.id }}">
+
+    <td>{{ user.id }}</td>
+
+    <td>{{ user.first_name }}</td>
+
+    <td>{{ user.last_name }}</td>
+
+    <td>{{ user.username }}</td>
+
+    <td>{{ user.email }}</td>
+
+    <td>{{ user.phone_number }}</td>
+
+    <td>
+
+        {% if user.is_active %}
+
+            <span class="badge bg-success">
+                Active
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-danger">
+                Inactive
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        {% if user.is_staff %}
+
+            <span class="badge bg-dark">
+                Staff
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        <button
+
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ user.id }}"
+            data-first_name="{{ user.first_name }}"
+            data-last_name="{{ user.last_name }}"
+            data-username="{{ user.username }}"
+            data-email="{{ user.email }}"
+            data-phone="{{ user.phone_number }}"
+            data-active="{{ user.is_active }}"
+            data-staff="{{ user.is_staff }}"
+            data-admin="{{ user.is_admin }}"
+            data-superadmin="{{ user.is_superadmin }}"
+        >
+
+            Edit
+
+        </button>
+
+        <button
+                class="btn btn-danger btn-sm delete-btn"
+                data-id="{{ user.id }}"
+        >
+
+            Delete
+
+        </button>
+
+    </td>
+
+</tr>

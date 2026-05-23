@@ -1,0 +1,61 @@
+<tr id="row-{{ variation.id }}">
+
+    <td>{{ variation.id }}</td>
+
+    <td>{{ variation.product.product_name }}</td>
+
+    <td>{{ variation.variation_category }}</td>
+
+    <td>{{ variation.variation_value }}</td>
+
+    <td>
+
+        {% if variation.is_active %}
+
+            <span class="badge bg-success">
+                Active
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-danger">
+                Inactive
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>{{ variation.created_date }}</td>
+
+    <td>
+
+        <button
+
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ variation.id }}"
+            data-product="{{ variation.product.id }}"
+            data-category="{{ variation.variation_category }}"
+            data-value="{{ variation.variation_value }}"
+            data-active="{{ variation.is_active }}"
+        >
+
+            Edit
+
+        </button>
+
+        <button
+
+                class="btn btn-danger btn-sm delete-btn"
+
+                data-id="{{ variation.id }}"
+        >
+
+            Delete
+
+        </button>
+
+    </td>
+
+</tr>

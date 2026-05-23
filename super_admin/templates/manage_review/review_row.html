@@ -1,0 +1,67 @@
+<tr id="row-{{ review.id }}">
+
+    <td>{{ review.id }}</td>
+
+    <td>{{ review.product.product_name }}</td>
+
+    <td>{{ review.user.email }}</td>
+
+    <td>{{ review.subject }}</td>
+
+    <td>{{ review.review|truncatechars:50 }}</td>
+
+    <td>{{ review.rating }}</td>
+
+    <td>
+
+        {% if review.status %}
+
+            <span class="badge bg-success">
+                Approved
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-danger">
+                Hidden
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>{{ review.created_at }}</td>
+
+    <td>
+
+        <button
+
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ review.id }}"
+            data-product="{{ review.product.id }}"
+            data-user="{{ review.user.id }}"
+            data-subject="{{ review.subject }}"
+            data-review="{{ review.review }}"
+            data-rating="{{ review.rating }}"
+            data-status="{{ review.status }}"
+        >
+
+            Edit
+
+        </button>
+
+        <button
+
+                class="btn btn-danger btn-sm delete-btn"
+
+                data-id="{{ review.id }}"
+        >
+
+            Delete
+
+        </button>
+
+    </td>
+
+</tr>

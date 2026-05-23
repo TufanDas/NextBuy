@@ -1,0 +1,56 @@
+<tr id="row-{{ payment.id }}">
+
+    <td>{{ payment.id }}</td>
+
+    <td>{{ payment.user.email }}</td>
+
+    <td>{{ payment.payment_id }}</td>
+
+    <td>{{ payment.payment_method }}</td>
+
+    <td>₹ {{ payment.amount_paid }}</td>
+
+    <td>
+
+        <span class="badge bg-success">
+
+            {{ payment.status }}
+
+        </span>
+
+    </td>
+
+    <td>{{ payment.created_at }}</td>
+
+    <td>
+
+        <button
+
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ payment.id }}"
+            data-user="{{ payment.user.id }}"
+            data-paymentid="{{ payment.payment_id }}"
+            data-method="{{ payment.payment_method }}"
+            data-amount="{{ payment.amount_paid }}"
+            data-status="{{ payment.status }}"
+        >
+
+            Edit
+
+        </button>
+
+        <button
+
+                class="btn btn-danger btn-sm delete-btn"
+
+                data-id="{{ payment.id }}"
+        >
+
+            Delete
+
+        </button>
+
+    </td>
+
+</tr>

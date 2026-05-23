@@ -1,0 +1,45 @@
+<tr id="row-{{ gallery.id }}">
+
+    <td>{{ gallery.id }}</td>
+
+    <td>{{ gallery.product.product_name }}</td>
+
+    <td>
+
+        <img
+                src="{{ gallery.image.url }}"
+                width="100"
+                class="rounded shadow-sm"
+        >
+
+    </td>
+
+    <td>
+
+        <button
+
+            class="btn btn-primary btn-sm edit-btn"
+
+            data-id="{{ gallery.id }}"
+            data-product="{{ gallery.product.id }}"
+            data-image="{{ gallery.image.url }}"
+        >
+
+            Edit
+
+        </button>
+
+        <button
+
+                class="btn btn-danger btn-sm delete-btn"
+
+                data-id="{{ gallery.id }}"
+        >
+
+            Delete
+
+        </button>
+
+    </td>
+
+</tr>
