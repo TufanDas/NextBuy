@@ -5,7 +5,7 @@ from django.conf.urls.static import static
 from django.conf import settings
 
 urlpatterns = [
-    path('super-admin/', include('super_admin.urls')),
+    path('admin/', include('super_admin.urls')),
     path('api/', include('book_api.urls')),
     path('secure-login/', admin.site.urls),
     # fake admin honeypot
@@ -20,3 +20,7 @@ urlpatterns = [
     # OAUTH path
     path('oauth/', include('allauth.urls'))
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+# Django Ecommerce Advanced Project - 74 PayPal Payment Gateway Integration
+# pament is successfull and need the payments table insert the data

@@ -24,11 +24,12 @@ import json
 
 def payments(request):
     body = json.loads(request.body)
-
+    print("-----BODY------>", body) #{'order_id': '2026270663', 'transID': '7W749437J7802912H', 'payment_method': 'PayPal', 'status': 'COMPLETED'}
+    
     # 🔥 DB operations via service
     order = order_service.manage_payment_service.get_order(
         user=request.user,
-        order_number=body['orderId']
+        order_number=body['order_id']
     )
 
     payment = order_service.manage_payment_service.create_payment(
@@ -53,8 +54,11 @@ def payments(request):
         'user': request.user,
         'order': order,
     })
+    print("__________----------------______________")
     send_email = EmailMessage(mail_subject, message, to=[request.user.email])
+    print("send email = ", send_email)
     send_email.send()
+    print("----------________________------------------")
 
     data = {
         'order_number': order.order_number,

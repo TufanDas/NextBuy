@@ -16,6 +16,7 @@ def home(request):
         for single_product in products:
             # get the reviews
             reviews = ReviewRating.objects.filter(product_id=single_product.id,status=True)
+            print("------>>>> "," : ", reviews)
 
         cache.set('home_products', products, timeout=60 * 2)#(2 minutes)
         cache.set('home_reviews', reviews, timeout=60 * 2)#(2 minutes)
