@@ -75,14 +75,33 @@ class Account(AbstractBaseUser,PermissionsMixin):
     # Required fields for Django’s authentication system
     date_joined  = models.DateTimeField(auto_now_add=True)  # Automatically set when account is created
     last_login = models.DateTimeField(auto_now=True)
-  # Typo here -> should be 'last_login'
-                                                           # This tracks the last login time (Django already provides it via AbstractBaseUser)
+# Typo here -> should be 'last_login'
+                                                        # This tracks the last login time (Django already provides it via AbstractBaseUser)
     
     # Permissions and status fields
     is_admin      = models.BooleanField(default=False)  # Determines if the user is an admin (staff-like privileges)
     is_active = models.BooleanField(default=True)  # Determines if the account is active (inactive accounts cannot log in)
     is_superadmin = models.BooleanField(default=False)  # Superuser flag for highest level privileges
     is_staff = models.BooleanField(default=True)
+    
+    # -----------------Adding more fields for the jwt authentication--------------------------------------
+    is_superuser = models.BooleanField(default=False)  # Overrides individual permissions
+    email_verified = models.BooleanField(default=False) # Critical for NextBuy security flow
+
+    # Security & Audit Tracking
+    last_password_change = models.DateTimeField(null=True, blank=True)
+    last_login_ip = models.GenericIPAddressField(null=True, blank=True) # Automatically validates IPv4/IPv6
+
+    # Media / Assets
+    # NOTE: To use ImageField, you must have 'Pillow' installed (pip install Pillow)
+    profile_image = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
+
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True) # Set once when created
+    updated_at = models.DateTimeField(auto_now=True)     # Updates automatically on save
+    
+    
+    
 
     # USERNAME_FIELD tells Django which field will be used for login instead of the default "username".
     USERNAME_FIELD  = 'email'
