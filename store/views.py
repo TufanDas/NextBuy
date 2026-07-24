@@ -179,6 +179,8 @@ def submit_review(request, product_id):
         messages.error(request, "Invalid form submission.")
         return redirect(url)
 
+
+# def contact_us(get):
 # def submit_review(request, product_id):
     
 #     url = request.META.get('HTTP_REFERER')

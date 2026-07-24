@@ -1,0 +1,156 @@
+:root {
+    --banner-blue: #0B3D91;
+    --banner-blue-dark: #072a66;
+    --banner-white: #FFFFFF;
+    --banner-mist: #EAF1FF;
+}
+
+.intro-banner-wrap {
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.intro-banner {
+    position: relative;
+    width: 100%;
+    min-height: 480px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 0 0 24px 24px;
+}
+
+.intro-banner__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.intro-banner__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, var(--banner-blue) 0%, rgba(11, 61, 145, 0.85) 40%, rgba(11, 61, 145, 0.35) 75%);
+}
+
+.intro-banner__content {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+    padding: 60px 15px;
+    color: var(--banner-white);
+}
+
+.intro-banner__eyebrow {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+}
+
+.intro-banner__title {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 42px;
+    line-height: 1.2;
+    margin: 0 0 16px;
+}
+
+.intro-banner__subtitle {
+    font-size: 16px;
+    color: var(--banner-mist);
+    max-width: 460px;
+    margin-bottom: 28px;
+}
+
+.intro-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.intro-banner__btn {
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 13px 28px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.intro-banner__btn--primary {
+    background: var(--banner-white);
+    color: var(--banner-blue);
+}
+
+.intro-banner__btn--primary:hover {
+    background: var(--banner-mist);
+    color: var(--banner-blue-dark);
+}
+
+.intro-banner__btn--ghost {
+    background: transparent;
+    color: var(--banner-white);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.intro-banner__btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--banner-white);
+}
+
+/* Trust strip */
+.intro-banner__trust {
+    background: var(--banner-mist);
+    border-bottom: 1px solid rgba(11, 61, 145, 0.1);
+}
+
+.intro-banner__trust-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 15px;
+}
+
+.trust-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--banner-blue);
+}
+
+.trust-item i {
+    font-size: 16px;
+    color: var(--banner-blue);
+}
+
+@media (max-width: 767px) {
+    .intro-banner {
+        min-height: 380px;
+        border-radius: 0 0 16px 16px;
+    }
+
+    .intro-banner__title {
+        font-size: 28px;
+    }
+
+    .intro-banner__content {
+        padding: 40px 15px;
+    }
+
+    .intro-banner__trust-inner {
+        justify-content: center;
+        text-align: center;
+    }
+}

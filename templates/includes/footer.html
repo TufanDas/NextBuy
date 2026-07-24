@@ -1,34 +1,404 @@
 {% load static %}
 
 <!-- ========================= FOOTER ========================= -->
-<footer class="section-footer border-top">
-	<div class="container">
-		<section class="footer-bottom border-top row">
-			<div class="col-md-2">
-				<p class="text-muted"> &copy Tufa Das </p>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link
+	href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+	rel="stylesheet">
+
+<footer class="site-footer">
+
+	<!-- Newsletter strip -->
+	<div class="footer-newsletter">
+		<div class="container footer-newsletter__inner">
+			<div class="footer-newsletter__copy">
+				<span class="footer-newsletter__eyebrow">Stay in the loop</span>
+				<h3 class="footer-newsletter__title">Get first pick on new arrivals &amp; festive deals</h3>
 			</div>
-			<div class="col-md-8 text-md-center">
-				<span  class="px-2">dtufan38@gmail.com</span>
-				<span  class="px-2">+91 851-483-1736</span>
-				<span  class="px-2">Madarihat to Falakata road, 11 mile Mahakaldham kalibari</span>
+			<form class="footer-newsletter__form" action="#" method="post">
+				{% csrf_token %}
+				<input type="email" name="newsletter_email" class="footer-newsletter__input"
+					placeholder="Enter your email address" required>
+				<button type="submit" class="footer-newsletter__btn">Subscribe</button>
+			</form>
+		</div>
+	</div>
+
+	<!-- Main footer -->
+	<div class="container footer-main">
+		<div class="row">
+
+			<!-- Brand / About -->
+			<div class="col-md-4 footer-col">
+				<h4 class="footer-brand">Tufa<span>Das</span></h4>
+				<p class="footer-about">
+					Quality products, honest prices, and doorstep delivery across the region — run by people who
+					actually pick up the phone.
+				</p>
+				<ul class="footer-contact-list">
+					<li>
+						<i class="fas fa-envelope"></i>
+						<a href="mailto:dtufan38@gmail.com">dtufan38@gmail.com</a>
+					</li>
+					<li>
+						<i class="fas fa-phone-alt"></i>
+						<a href="tel:+918514831736">+91 851-483-1736</a>
+					</li>
+					<li>
+						<i class="fas fa-map-marker-alt"></i>
+						<span>Madarihat to Falakata road, 11 mile, Mahakaldham Kalibari</span>
+					</li>
+				</ul>
 			</div>
-			<div class="col-md-2 text-md-right text-muted">
-				<i class="fab fa-lg fa-cc-visa"></i>
-				<i class="fab fa-lg fa-cc-paypal"></i>
-				<i class="fab fa-lg fa-cc-mastercard"></i>
+
+			<!-- Shop links -->
+			<div class="col-md-2 footer-col">
+				<h5 class="footer-heading">Shop</h5>
+				<ul class="footer-links">
+					<li><a href="#">New Arrivals</a></li>
+					<li><a href="#">Best Sellers</a></li>
+					<li><a href="#">Deals &amp; Offers</a></li>
+					<li><a href="#">All Categories</a></li>
+					<li><a href="#">Gift Cards</a></li>
+				</ul>
 			</div>
-		</section>
-	</div><!-- //container -->
+
+			<!-- Customer service -->
+			<div class="col-md-3 footer-col">
+				<h5 class="footer-heading">Customer Service</h5>
+				<ul class="footer-links">
+					<li><a href="#">Track Your Order</a></li>
+					<li><a href="#">Shipping &amp; Delivery</a></li>
+					<li><a href="#">Returns &amp; Refunds</a></li>
+					<li><a href="#">FAQs</a></li>
+					<li><a href="#">Contact Us</a></li>
+				</ul>
+			</div>
+
+			<!-- Social + payment -->
+			<div class="col-md-3 footer-col">
+				<h5 class="footer-heading">Follow Us</h5>
+				<div class="footer-social">
+					<a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+					<a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+					<a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+					<a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+				</div>
+
+				<h5 class="footer-heading footer-heading--spaced">We Accept</h5>
+				<div class="footer-payments">
+					<i class="fab fa-lg fa-cc-visa" title="Visa"></i>
+					<i class="fab fa-lg fa-cc-mastercard" title="Mastercard"></i>
+					<i class="fab fa-lg fa-cc-paypal" title="PayPal"></i>
+					<i class="fas fa-lg fa-mobile-alt" title="UPI"></i>
+					<i class="fas fa-lg fa-money-bill-wave" title="Cash on Delivery"></i>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- Bottom bar -->
+	<div class="footer-bottom">
+		<div class="container footer-bottom__inner">
+			<p class="footer-copyright">&copy; {% now "Y" %} Tufa Das. All rights reserved.</p>
+			<ul class="footer-legal">
+				<li><a href="#">Privacy Policy</a></li>
+				<li><a href="#">Terms of Service</a></li>
+				<li><a href="#">Sitemap</a></li>
+			</ul>
+		</div>
+	</div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+	:root {
+		--footer-ink: #0B3D91;
+		--footer-panel: #0A3480;
+		--footer-marigold: #FFFFFF;
+		--footer-marigold-dark: #E8EEFB;
+		--footer-cream: #FFFFFF;
+		--footer-slate: #C3D3F2;
+		--footer-hairline: rgba(255, 255, 255, 0.15);
+	}
+
+	.site-footer {
+		background: var(--footer-ink);
+		color: var(--footer-cream);
+		font-family: 'Inter', -apple-system, sans-serif;
+		font-size: 15px;
+		line-height: 1.6;
+	}
+
+	.site-footer a {
+		color: var(--footer-slate);
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+
+	.site-footer a:hover,
+	.site-footer a:focus-visible {
+		color: var(--footer-marigold);
+	}
+
+	.site-footer a:focus-visible {
+		outline: 2px solid var(--footer-marigold);
+		outline-offset: 2px;
+	}
+
+	/* Newsletter */
+	.footer-newsletter {
+		background: linear-gradient(135deg, var(--footer-marigold) 0%, var(--footer-marigold-dark) 100%);
+		color: #0B3D91;
+	}
+
+	.footer-newsletter__inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		padding: 36px 15px;
+	}
+
+	.footer-newsletter__eyebrow {
+		display: block;
+		font-family: 'Poppins', sans-serif;
+		font-weight: 600;
+		font-size: 12px;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		opacity: 0.75;
+		margin-bottom: 6px;
+	}
+
+	.footer-newsletter__title {
+		font-family: 'Poppins', sans-serif;
+		font-weight: 600;
+		font-size: 22px;
+		margin: 0;
+		max-width: 480px;
+	}
+
+	.footer-newsletter__form {
+		display: flex;
+		width: 100%;
+		max-width: 420px;
+		background: #0B3D91;
+		border-radius: 999px;
+		padding: 5px;
+	}
+
+	.footer-newsletter__input {
+		flex: 1;
+		border: none;
+		background: transparent;
+		color: var(--footer-cream);
+		padding: 10px 18px;
+		font-size: 14px;
+		font-family: 'Inter', sans-serif;
+	}
+
+	.footer-newsletter__input::placeholder {
+		color: var(--footer-slate);
+	}
+
+	.footer-newsletter__input:focus {
+		outline: none;
+	}
+
+	.footer-newsletter__btn {
+		border: none;
+		background: var(--footer-marigold);
+		color: #0B3D91;
+		font-family: 'Poppins', sans-serif;
+		font-weight: 600;
+		font-size: 14px;
+		padding: 10px 24px;
+		border-radius: 999px;
+		cursor: pointer;
+		transition: background 0.2s ease;
+		white-space: nowrap;
+	}
+
+	.footer-newsletter__btn:hover {
+		background: #0A3480;
+	}
+
+	/* Main */
+	.footer-main {
+		padding: 56px 15px 40px;
+	}
+
+	.footer-col {
+		margin-bottom: 32px;
+	}
+
+	.footer-brand {
+		font-family: 'Poppins', sans-serif;
+		font-weight: 700;
+		font-size: 26px;
+		color: var(--footer-cream);
+		margin: 0 0 14px;
+	}
+
+	.footer-brand span {
+		color: var(--footer-marigold);
+	}
+
+	.footer-about {
+		color: var(--footer-slate);
+		max-width: 320px;
+		margin-bottom: 20px;
+	}
+
+	.footer-contact-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.footer-contact-list li {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		margin-bottom: 12px;
+		color: var(--footer-slate);
+	}
+
+	.footer-contact-list i {
+		color: var(--footer-marigold);
+		width: 16px;
+		margin-top: 3px;
+		flex-shrink: 0;
+	}
+
+	.footer-contact-list a {
+		color: var(--footer-slate);
+	}
+
+	.footer-heading {
+		font-family: 'Poppins', sans-serif;
+		font-weight: 600;
+		font-size: 14px;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--footer-cream);
+		margin: 0 0 18px;
+	}
+
+	.footer-heading--spaced {
+		margin-top: 28px;
+	}
+
+	.footer-links {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.footer-links li {
+		margin-bottom: 11px;
+	}
+
+	.footer-social {
+		display: flex;
+		gap: 10px;
+	}
+
+	.footer-social a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		border: 1px solid var(--footer-hairline);
+		color: var(--footer-cream);
+	}
+
+	.footer-social a:hover {
+		background: var(--footer-marigold);
+		border-color: var(--footer-marigold);
+		color: #0B3D91;
+	}
+
+	.footer-payments {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 14px;
+		color: var(--footer-slate);
+	}
+
+	.footer-payments i {
+		transition: color 0.2s ease;
+	}
+
+	.footer-payments i:hover {
+		color: var(--footer-marigold);
+	}
+
+	/* Bottom bar */
+	.footer-bottom {
+		border-top: 1px solid var(--footer-hairline);
+		background: var(--footer-panel);
+	}
+
+	.footer-bottom__inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 18px 15px;
+	}
+
+	.footer-copyright {
+		margin: 0;
+		color: var(--footer-slate);
+		font-size: 13px;
+	}
+
+	.footer-legal {
+		display: flex;
+		gap: 22px;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.footer-legal a {
+		font-size: 13px;
+	}
+
+	@media (max-width: 767px) {
+		.footer-newsletter__inner {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.footer-newsletter__form {
+			max-width: 100%;
+		}
+
+		.footer-bottom__inner {
+			flex-direction: column;
+			text-align: center;
+		}
+	}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+	integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+	crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
-	$(document).ready(function(){
-		$('.thumb a').click(function(e){
+	$(document).ready(function () {
+		$('.thumb a').click(function (e) {
 			e.preventDefault();
 			$('.mainImage img').attr('src', $(this).attr("href"));
 		})
 	})
 </script>
 </body>
+
 </html>
