@@ -9,6 +9,13 @@ from super_admin.category.forms import CategoryForm
 
 category_service = CategoryService() # class based service
 
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from decorators.permission_decorator import admin_required
+
+
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class CategoryPageView(View):
 
     def get(self, request):
@@ -22,7 +29,8 @@ class CategoryPageView(View):
 
         return render(request, 'categories/category.html', context)
 
-
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class CategoryCreateView(View):
 
     def post(self, request):
@@ -47,7 +55,8 @@ class CategoryCreateView(View):
             'errors': form.errors
         })
 
-
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class CategoryUpdateView(View):
 
     def post(self, request, pk):
@@ -78,7 +87,8 @@ class CategoryUpdateView(View):
             'errors': form.errors
         })
 
-
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class CategoryDeleteView(View):
 
     def post(self, request, pk):

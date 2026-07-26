@@ -5,6 +5,9 @@ from django.contrib.auth.admin import UserAdmin
 from .models import Account, UserProfile
 # Register your models here.
 from django.utils.html import format_html
+from django.contrib import admin
+from .models import ContactMessage
+
 
 class AccountAdmin(UserAdmin):  #username: admin@gmail.com  password:admin -> has all permissions
     list_display = ('email','first_name','last_name','username','last_login', 'date_joined','is_active',)
@@ -15,13 +18,23 @@ class AccountAdmin(UserAdmin):  #username: admin@gmail.com  password:admin -> ha
     filter_horizontal = ()
     list_filter = ()
 
+
 class UserProfileAdmin(admin.ModelAdmin):
     def thumbnail(self, object):
         # return format_tb('<img src="" alt="" srcset="" height="" width="30" style="border-radius: 50%;">'.format(object.profile_picture.url))
-        return format_html('<img src="{}" alt="" srcset="" height="" width="30" style="border-radius: 50%;">'.format(object.profile_picture.url))
-    
+        return format_html('<img src="{}" alt="" srcset="" height="" width="30" style="border-radius: 50%;">'.format(object.profile_picture.url))    
     thumbnail.short_description = "Profile Picture"
     list_display = ('thumbnail','user', 'city', 'state', 'country' )
+    
+    
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ("name", "email", "subject", "created_at", "is_read")
+    list_filter = ("is_read", "created_at")
+    search_fields = ("name", "email", "subject", "message")
+    readonly_fields = ("name", "email", "phone", "subject", "message", "created_at")
 
 admin.site.register(UserProfile, UserProfileAdmin)
 admin.site.register(Account, AccountAdmin)

@@ -20,5 +20,8 @@ class UserService:
 
     @staticmethod
     def delete_user(user):
-
-        user.delete()
+        is_delete = user.delete()
+        if is_delete:
+            print("user delete success full")
+        else:
+            print("user delete success full")

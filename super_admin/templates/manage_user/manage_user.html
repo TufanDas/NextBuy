@@ -92,25 +92,8 @@
 
                         </div>
 
-                        <div class="form-check mb-2">
+                       
 
-                            {{ form.is_admin }}
-
-                            <label class="form-check-label">
-                                Is Admin
-                            </label>
-
-                        </div>
-
-                        <div class="form-check mb-3">
-
-                            {{ form.is_superadmin }}
-
-                            <label class="form-check-label">
-                                Is Super Admin
-                            </label>
-
-                        </div>
 
                         <button
                                 type="submit"
@@ -249,7 +232,7 @@
                     this.dataset.id;
 
                 const response = await fetch(
-                    `/super-admin/users/delete/${userId}/`,
+                    `/admin/users/delete/${userId}/`,
                     {
 
                         method: 'POST',
@@ -317,12 +300,6 @@
 
                 document.getElementById('id_is_staff').checked =
                     this.dataset.staff === 'True';
-
-                document.getElementById('id_is_admin').checked =
-                    this.dataset.admin === 'True';
-
-                document.getElementById('id_is_superadmin').checked =
-                    this.dataset.superadmin === 'True';
 
                 window.scrollTo({
                     top: 0,

@@ -9,7 +9,13 @@ from ..services.manage_variation_service import (
     VariationService
 )
 
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from decorators.permission_decorator import admin_required
 
+
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class ManageVariationView(View):
 
     template_name = 'manage_variation/manage_variation.html'
@@ -115,6 +121,8 @@ class ManageVariationView(View):
         })
 
 
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class DeleteVariationView(View):
 
     def post(self, request, variation_id):

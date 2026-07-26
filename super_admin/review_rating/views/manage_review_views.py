@@ -9,7 +9,13 @@ from ..services.manage_review_service import (
     ReviewService
 )
 
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from decorators.permission_decorator import admin_required
 
+
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class ManageReviewView(View):
 
     template_name = 'manage_review/manage_review.html'
@@ -117,6 +123,8 @@ class ManageReviewView(View):
         })
 
 
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class DeleteReviewView(View):
 
     def post(self, request, review_id):

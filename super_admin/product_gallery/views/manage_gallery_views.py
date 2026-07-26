@@ -11,7 +11,13 @@ from ..services.manage_gallery_service import (
     ProductGalleryService
 )
 
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from decorators.permission_decorator import admin_required
 
+
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class ManageGalleryView(View):
 
     template_name = 'manage_gallery/manage_gallery.html'
@@ -113,6 +119,8 @@ class ManageGalleryView(View):
         })
 
 
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class DeleteGalleryView(View):
 
     def post(self, request, gallery_id):

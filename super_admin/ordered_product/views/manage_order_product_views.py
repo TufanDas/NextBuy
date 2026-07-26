@@ -13,6 +13,13 @@ from ..services.manage_order_product_service import (
 )
 
 
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from decorators.permission_decorator import admin_required
+
+
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class ManageOrderProductView(View):
 
     template_name = (
@@ -157,6 +164,8 @@ class ManageOrderProductView(View):
         })
 
 
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class DeleteOrderProductView(View):
 
     def post(self, request, order_product_id):

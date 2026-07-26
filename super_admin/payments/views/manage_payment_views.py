@@ -9,7 +9,13 @@ from ..services.manage_payment_service import (
     PaymentService
 )
 
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from decorators.permission_decorator import admin_required
 
+
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class ManagePaymentView(View):
 
     template_name = 'manage_payment/manage_payment.html'
@@ -119,6 +125,8 @@ class ManagePaymentView(View):
         })
 
 
+@method_decorator(login_required(login_url="user_login"), name="dispatch")
+@method_decorator(admin_required, name="dispatch")
 class DeletePaymentView(View):
 
     def post(self, request, payment_id):

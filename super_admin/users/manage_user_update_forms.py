@@ -16,8 +16,6 @@ class UserUpdateForm(forms.ModelForm):
             'phone_number',
             'is_active',
             'is_staff',
-            'is_admin',
-            'is_superadmin'
         ]
 
         widgets = {
@@ -49,13 +47,4 @@ class UserUpdateForm(forms.ModelForm):
             'is_staff': forms.CheckboxInput(attrs={
                 'class': 'form-check-input'
             }),
-
-            'is_admin': forms.CheckboxInput(attrs={
-                'class': 'form-check-input'
-            }),
-
-            'is_superadmin': forms.CheckboxInput(attrs={
-                'class': 'form-check-input'
-            }),
-
         }

@@ -74,7 +74,7 @@ MIDDLEWARE = [
 # SESSION_EXPIRE_SECONDS = 3600  # 1 hour
 SESSION_EXPIRE_SECONDS = 60  # 60 seconds for testing purposes
 SESSION_EXPIRE_AFTER_LAST_ACTIVITY = True
-SESSION_TIMEOUT_REDIRECT = 'account/user-login/'  
+SESSION_TIMEOUT_REDIRECT = '/user-login/'  
 
 ROOT_URLCONF = 'NextBuy.urls'
 
@@ -122,8 +122,8 @@ AUTH_USER_MODEL = 'accounts.Account'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        # 'NAME': 'NextBuy',
-        'NAME': 'NextBuyNew',
+        'NAME': 'NextBuy',
+        # 'NAME': 'NextBuyNew',
         'USER': 'postgres',
         'PASSWORD': '2024',
         'HOST': 'localhost',  
@@ -211,3 +211,20 @@ LOGOUT_REDIRECT_URL = '/'
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
 ACCOUNT_EMAIL_VERIFICATION = 'none'
+
+
+
+# CONTACT US DETAIS 
+DEFAULT_FROM_EMAIL = "noreply@yourdomain.com"
+CONTACT_FORM_RECEIVER_EMAIL = "dtufan38@gmail.com"
+
+# For local testing, prints emails to the console instead of sending them:
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# For production with Gmail SMTP, use something like:
+# EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# EMAIL_HOST = "smtp.gmail.com"
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# EMAIL_HOST_USER = "your-email@gmail.com"
+# EMAIL_HOST_PASSWORD = "your-app-password"   # use a Gmail App Password, not your real password

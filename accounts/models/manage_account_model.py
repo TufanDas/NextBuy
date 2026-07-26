@@ -1,15 +1,21 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
-
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
-from django.contrib.auth.models import PermissionsMixin
+from django.contrib.auth.models import (
+    AbstractBaseUser,
+    BaseUserManager,
+    PermissionsMixin,
+)
 
 
 class MyAccountManager(BaseUserManager):
 
     # Create a regular user
-    def create_user(self, first_name, last_name, username, email, password=None):
+    def create_user(self, first_name, last_name, username, email, password=None, role=None):
+        
+        if role is None:
+            role = self.model.Role.CUSTOMER
+            
         # Validation: ensure email is provided
         if not email:
             raise ValueError('User must have an email address.')
@@ -24,6 +30,7 @@ class MyAccountManager(BaseUserManager):
             last_name = last_name,
             email = self.normalize_email(email),  # Normalizes email to lowercase
             username = username,
+            role=role,
         )
 
         # Hash and set the password (never store raw passwords)
@@ -36,11 +43,11 @@ class MyAccountManager(BaseUserManager):
 
     # Create a superuser (admin)
     def create_superuser(self, first_name, last_name, username, email, password):
+        
         """
         Creates and returns a superuser with full permissions.
         - Calls create_user() but sets admin/staff flags to True.
         """
-
         # Reuse create_user for consistency
         user = self.create_user(
             email = self.normalize_email(email),
@@ -48,14 +55,20 @@ class MyAccountManager(BaseUserManager):
             password = password,
             first_name = first_name,
             last_name = last_name,
+            role = self.model.Role.ADMIN
         )
 
         # Grant elevated permissions
-        user.is_admin = True
         user.is_active = True
-        user.is_staff = True      
-        user.is_superadmin = True
+        user.is_staff = True
+        user.is_superuser = True
 
+        # creating the superuser profile for the customer role
+        profile = UserProfile()
+        profile.user_id = user.id
+        profile.profile_picture = 'default/default-user.png'
+        profile.save()
+        
         # Save and return the superuser
         user.save(using=self._db)
         return user
@@ -65,6 +78,18 @@ class MyAccountManager(BaseUserManager):
 # This gives us control over how we define user fields and authentication logic.
 
 class Account(AbstractBaseUser,PermissionsMixin):
+    class Role(models.TextChoices):
+        CUSTOMER = "CUSTOMER", "Customer"
+        SELLER = "SELLER", "Seller"
+        STAFF = "STAFF", "Staff"
+        ADMIN = "ADMIN", "Admin"
+
+    role = models.CharField(
+        max_length=20,
+        choices=Role.choices,
+        default=Role.CUSTOMER,
+    )
+
     # Basic user profile information
     first_name   = models.CharField(max_length=30, blank=True)   # Stores user's first name (optional)
     last_name    = models.CharField(max_length=30, blank=True)   # Stores user's last name (optional)
@@ -74,18 +99,16 @@ class Account(AbstractBaseUser,PermissionsMixin):
 
     # Required fields for Django’s authentication system
     date_joined  = models.DateTimeField(auto_now_add=True)  # Automatically set when account is created
-    last_login = models.DateTimeField(auto_now=True)
-# Typo here -> should be 'last_login'
-                                                        # This tracks the last login time (Django already provides it via AbstractBaseUser)
+    # last_login = models.DateTimeField(auto_now=True)
     
     # Permissions and status fields
-    is_admin      = models.BooleanField(default=False)  # Determines if the user is an admin (staff-like privileges)
+    # is_admin      = models.BooleanField(default=False)  # Determines if the user is an admin (staff-like privileges)
     is_active = models.BooleanField(default=True)  # Determines if the account is active (inactive accounts cannot log in)
-    is_superadmin = models.BooleanField(default=False)  # Superuser flag for highest level privileges
-    is_staff = models.BooleanField(default=True)
+    # is_superadmin = models.BooleanField(default=False)  # Superuser flag for highest level privileges
+    is_staff = models.BooleanField(default=False)
     
     # -----------------Adding more fields for the jwt authentication--------------------------------------
-    is_superuser = models.BooleanField(default=False)  # Overrides individual permissions
+    # is_superuser = models.BooleanField(default=False)  # Overrides individual permissions
     email_verified = models.BooleanField(default=False) # Critical for NextBuy security flow
 
     # Security & Audit Tracking
@@ -117,7 +140,7 @@ class Account(AbstractBaseUser,PermissionsMixin):
     
     # Permission-related methods for Django’s authentication system
     def has_perm(self, perm=None, obj=None):
-        return self.is_admin
+        return self.is_superuser or self.role == self.Role.ADMIN
     
     def has_module_perms(self, app_label):
         return True

@@ -5,8 +5,8 @@ from category.models import Category
 from carts.views import _cart_id,CartItem
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
-from .forms import RegistrationForm, UserForm, UserProfileForm
-from .models import Account, UserProfile
+from ..forms import RegistrationForm, UserForm, UserProfileForm
+from ..models import Account, UserProfile
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from carts.models import Cart,CartItem
@@ -65,14 +65,15 @@ def user_register(request):
             send_email.send()
             messages.success(request, 'Thank you for registering us. we have sent you a varification email to your email address, please verify it.')
 
-            return redirect('/account/user-login/?command=verification&email='+email)
+            return redirect('/user-login/?command=verification&email='+email)
+            # return redirect('/account/user-login/?command=verification&email='+email)
     else:
         form = RegistrationForm()
     context = {
         'form':form
     }
     return render(request,'accounts/user_register.html', context)
-
+    
 def user_login(request):
     if request.method == 'POST':
         email = request.POST['email']
