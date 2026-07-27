@@ -66,7 +66,7 @@ def user_register(request):
             messages.success(request, 'Thank you for registering us. we have sent you a varification email to your email address, please verify it.')
 
             return redirect('/account/user-login/?command=verification&email='+email)
-            return redirect('/user-login/?command=verification&email='+email)
+            # return redirect('/user-login/?command=verification&email='+email)
     else:
         form = RegistrationForm()
     context = {
