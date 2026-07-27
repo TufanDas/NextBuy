@@ -3,6 +3,7 @@ from django.urls import path, include
 from . import views
 from django.conf.urls.static import static
 from django.conf import settings
+from accounts import views as acc_view
 
 urlpatterns = [
     path('admin/', include('super_admin.urls')),
@@ -16,9 +17,11 @@ urlpatterns = [
     path('cart/', include('carts.urls')),
     path('orm/', include('ORM.urls')),
     path('orders/', include('orders.urls')),
+    path('user-login/', acc_view.user_login, name="user_login"),
     
     # OAUTH path
     path('oauth/', include('allauth.urls'))
+    
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 

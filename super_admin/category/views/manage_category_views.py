@@ -29,6 +29,7 @@ class CategoryPageView(View):
 
         return render(request, 'categories/category.html', context)
 
+
 @method_decorator(login_required(login_url="user_login"), name="dispatch")
 @method_decorator(admin_required, name="dispatch")
 class CategoryCreateView(View):
